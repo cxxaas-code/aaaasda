@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Jaque y mate</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -321,7 +321,8 @@ main{padding:4px 16px 24px;flex:1}
 .clk{flex:none;font-variant-numeric:tabular-nums;font-weight:800;font-size:18px;padding:4px 10px;border-radius:10px;background:var(--sf);min-width:72px;text-align:center}
 .clk.on{background:var(--ink);color:var(--bg)}
 .clk.low{background:var(--bad);color:#fff}
-textarea{width:100%;min-height:110px;font:15px/1.4 ui-monospace,Menlo,monospace;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;resize:vertical}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+textarea{width:100%;min-height:110px;font:16px/1.4 ui-monospace,Menlo,monospace;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;resize:vertical}
 textarea:focus{outline:none;border-color:var(--acc)}
 .rvnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .rvnav button{min-height:48px;border-radius:12px;background:var(--sf);font-size:20px;font-weight:800}
@@ -2984,6 +2985,13 @@ $('#modal').addEventListener('click', e => {
   if (b.hasAttribute('data-close')) closeSheet();
   const k = b.dataset.act; if (k && sheetCb[k]) { closeSheet(); sheetCb[k](); }
 });
+
+/* Sin zoom accidental en el móvil (doble toque y pellizco) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+{ let lastTE = 0;
+  document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTE < 380 && e.target.closest && e.target.closest('.bw, .mini, .board, .bd')) e.preventDefault(); lastTE = now; }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false }); }
+document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 /* ---------- Tablero ---------- */
 const ACOL = { r: 'rgba(215,45,45,.85)', g: 'rgba(25,155,85,.88)', y: 'rgba(235,170,10,.92)', b: 'rgba(40,115,230,.85)' };
